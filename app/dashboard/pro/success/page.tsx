@@ -64,6 +64,13 @@ export default function ProSuccessPage() {
         if (isMounted) {
           setMessage('Verifying payment with Stripe...')
         }
+
+        if (!user) {
+          if (timeoutId) clearTimeout(timeoutId)
+          setStatus('error')
+          setMessage('Please log in to verify your payment.')
+          return
+        }
         
         const verifyResponse = await fetch('/api/stripe/verify-session', {
           method: 'POST',

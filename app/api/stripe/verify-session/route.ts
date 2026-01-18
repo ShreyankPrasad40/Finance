@@ -4,7 +4,7 @@ import { createClient } from '@supabase/supabase-js'
 
 const stripeSecretKey = process.env.STRIPE_SECRET_KEY
 const stripe = stripeSecretKey ? new Stripe(stripeSecretKey, {
-  apiVersion: '2024-11-20.acacia',
+  apiVersion: '2023-10-16',
 }) : null
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!

@@ -211,7 +211,7 @@ export default function AdminPanelPage() {
 
         // Get user emails for display
         const sessions = Array.from(sessionsMap.values())
-        const userIds = [...new Set(sessions.map(s => s.user_id))]
+        const userIds = Array.from(new Set(sessions.map(s => s.user_id)))
         
         // Fetch user emails
         const { data: userRoles } = await supabase

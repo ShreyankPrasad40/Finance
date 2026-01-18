@@ -1,20 +1,16 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
+import { createRouteHandlerClient } from '@supabase/auth-helpers-nextjs'
 import { cookies } from 'next/headers'
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY!
+const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY!
 
 export async function GET() {
   try {
-    const cookieStore = cookies()
-    const supabase = createClient(supabaseUrl, supabaseAnonKey, {
-      cookies: {
-        get(name: string) {
-          return cookieStore.get(name)?.value
-        },
-      },
-    })
+    // Use auth helpers to get the user session
+    const supabase = createRouteHandlerClient({ cookies })
 
     const { data: { user }, error: authError } = await supabase.auth.getUser()
 
@@ -22,12 +18,20 @@ export async function GET() {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
+    // Use service role key to query user_roles table
+    const supabaseAdmin = createClient(supabaseUrl, supabaseServiceKey || supabaseAnonKey, {
+      auth: {
+        autoRefreshToken: false,
+        persistSession: false,
+      },
+    })
+
     // Check user_roles table
-    const { data: role, error: roleError } = await supabase
+    const { data: role, error: roleError } = await supabaseAdmin
       .from('user_roles')
       .select('plan, pro_plan_type, pro_since')
       .eq('user_id', user.id)
-      .single()
+      .maybeSingle()
 
     const isPro = role?.plan === 'pro'
 

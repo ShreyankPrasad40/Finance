@@ -480,7 +480,8 @@ export function DashboardHeader() {
                   <div className="mb-4">
                     <DatePicker
                       selected={startDate}
-                      onChange={(date: Date) => {
+                      onChange={(date: Date | null) => {
+                        if (!date) return
                         setStartDate(date)
                         if (date > endDate) {
                           setEndDate(date)
@@ -500,7 +501,8 @@ export function DashboardHeader() {
                       <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-2">Start Date</label>
                       <DatePicker
                         selected={startDate}
-                        onChange={(date: Date) => {
+                        onChange={(date: Date | null) => {
+                          if (!date) return
                           setStartDate(date)
                           if (date > endDate) {
                             setEndDate(date)
@@ -518,7 +520,8 @@ export function DashboardHeader() {
                       <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-2">End Date</label>
                       <DatePicker
                         selected={endDate}
-                        onChange={(date: Date) => {
+                        onChange={(date: Date | null) => {
+                          if (!date) return
                           setEndDate(date)
                           if (date < startDate) {
                             setStartDate(date)

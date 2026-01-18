@@ -9,7 +9,7 @@ if (!stripeSecretKey) {
 }
 
 const stripe = stripeSecretKey ? new Stripe(stripeSecretKey, {
-  apiVersion: '2024-11-20.acacia',
+  apiVersion: '2023-10-16',
 }) : null
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!
@@ -47,10 +47,14 @@ export async function POST(request: Request) {
 
     // Initialize Stripe if not already initialized
     const stripeInstance = stripe || new Stripe(stripeKey, {
-      apiVersion: '2024-11-20.acacia',
+      apiVersion: '2023-10-16',
     })
 
-    const { plan, userId, userEmail } = await request.json()
+    const { plan, userId, userEmail } = await request.json() as {
+      plan: 'monthly' | 'yearly'
+      userId: string
+      userEmail: string
+    }
 
     if (!plan || !userId || !userEmail) {
       return NextResponse.json(
